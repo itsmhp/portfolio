@@ -1,40 +1,49 @@
 {
-  "homepage": "http://itsmhp.github.io/portfolio",
-  "name": "portfolio",
+  "name": "hanif-workspace",
+  "type": "module",
   "version": "0.1.0",
   "private": true,
-  "dependencies": {
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.5.0",
-    "@testing-library/user-event": "^7.2.1",
-    "react": "^16.13.0",
-    "react-dom": "^16.13.0",
-    "react-scripts": "3.4.0"
-  },
   "scripts": {
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "dev": "astro dev",
+    "build": "astro build && tsx scripts/check-public.ts",
+    "preview": "astro preview",
+    "check": "tsc --noEmit -p .",
+    "check:public": "tsx scripts/check-public.ts",
+    "code:new": "tsx scripts/code-new.ts",
+    "code:list": "tsx scripts/code-list.ts",
+    "code:revoke": "tsx scripts/code-revoke.ts",
+    "private:push": "tsx scripts/private-push.ts",
+    "gate:reset": "tsx scripts/gate-reset.ts"
   },
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/vercel": "^8.2.11",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "@radix-ui/react-tooltip": "^1.5.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@upstash/redis": "^1.41.1",
+    "astro": "^5.18.2",
+    "border-beam": "^1.4.1",
+    "clsx": "^2.1.1",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "gh-pages": "^2.2.0"
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }

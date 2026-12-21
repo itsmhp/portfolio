@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+  meta?: string;
+}
+const { title, intro, meta } = Astro.props;
+---
+
+<header class="ph">
+  <h1>{title}</h1>
+  {intro && <p class="ph-intro">{intro}</p>}
+  {meta && <p class="ph-meta">{meta}</p>}
+  <slot />
+</header>
+
+<style>
+  .ph {
+    display: grid; gap: var(--s-4);
+    margin: 0 calc(50% - 50vw) var(--s-7);
+    padding: var(--s-8) max(var(--gutter), calc(50vw - 660px + var(--gutter))) var(--s-7);
+    background: radial-gradient(60% 120% at 85% 0%, rgb(147 162 255 / .2), transparent 70%);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: clamp(2.75rem, 7vw, 6rem); font-weight: 700; line-height: 1; overflow-wrap: anywhere; }
+  .ph-intro { font-size: var(--t-21); color: var(--ink-2); line-height: 1.45; max-width: 54ch; }
+  .ph-meta { font-size: var(--t-13); color: var(--ink-2); }
+</style>

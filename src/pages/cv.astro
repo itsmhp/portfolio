@@ -1,0 +1,178 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import {
+  getProfile,
+  getJobs,
+  getEducation,
+  getRecognitions,
+  getCertifications,
+  getProjects,
+  fmtMonth,
+  isExpired,
+} from '../lib/content';
+
+const [profile, jobs, education, awards, certs, projects] = await Promise.all([
+  getProfile(),
+  getJobs(),
+  getEducation(),
+  getRecognitions(),
+  getCertifications(),
+  getProjects(),
+]);
+const linkedin = profile.links.find((l) => l.label === 'LinkedIn');
+const site = Astro.site?.host ?? '';
+---
+
+<AppShell
+  title="One-page CV, Hanif Pratama"
+  description="A one-page, printable CV of Hanif Pratama, Associate IT Project Officer in PMO Infrastructure at Bank Rakyat Indonesia."
+  current="cv"
+>
+  <div class="page">
+    <div class="toolbar no-print">
+      <p class="muted">A one-page version for recruiters. Prints cleanly on A4.</p>
+      <button class="btn" type="button" data-print>Print or save as PDF</button>
+    </div>
+
+    <article class="sheet">
+      <header class="cv-head">
+        <div>
+          <h1>{profile.fullName}</h1>
+          <p class="role">{profile.role}, {profile.unit}, {profile.company}</p>
+        </div>
+        <ul class="contact">
+          <li>{profile.city}, Indonesia</li>
+          {linkedin && <li><a href={linkedin.href}>linkedin.com/in/itsmhp</a></li>}
+          {site && <li><a href={Astro.site?.href}>{site}</a></li>}
+          <li class="hint">Phone and email: unlock on {site || 'the website'}/contact</li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <p>{profile.about[0]} {profile.about[2]}</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          jobs.map((j, i) => (
+            <div class="item">
+              <div class="item-head">
+                <h3>{j.data.title}, {j.data.org}</h3>
+                <span class="date">{fmtMonth(j.data.start)} to {fmtMonth(j.data.end)}</span>
+              </div>
+              <ul>
+                {j.data.bullets.slice(0, [3, 2][i] ?? 1).map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <div class="cols">
+        <section>
+          <h2>Selected project</h2>
+          {
+            projects.slice(0, 1).map((p) => (
+              <div class="item">
+                <h3>{p.data.title}, {p.data.year}</h3>
+                <p>{p.data.objective}</p>
+                {p.data.award && <p class="award">{p.data.award}</p>}
+              </div>
+            ))
+          }
+          <h2>Education</h2>
+          {
+            education.map((e) => (
+              <div class="item">
+                <h3>{e.data.title}, {e.data.org}</h3>
+                <span class="date">{fmtMonth(e.data.start)} to {fmtMonth(e.data.end)}</span>
+              </div>
+            ))
+          }
+        </section>
+        <section>
+          <h2>Recognitions</h2>
+          <ul class="plain">
+            {awards.map((a) => <li><strong>{a.data.title}</strong>, {a.data.event}, {a.data.dateLabel}</li>)}
+          </ul>
+          <h2>Certifications</h2>
+          <ul class="plain">
+            {
+              certs.map((c) => (
+                <li>
+                  {c.data.title}, {c.data.issuer}, {fmtMonth(c.data.issued)}
+                  {isExpired(c.data.expires) && ' (expired)'}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section>
+        <h2>Skills</h2>
+        <p class="skills">
+          {profile.skills.map((g) => <span><strong>{g.group}:</strong> {g.items.join(', ')}. </span>)}
+        </p>
+        {profile.languages && <p class="skills"><strong>Languages:</strong> {profile.languages}.</p>}
+      </section>
+    </article>
+  </div>
+</AppShell>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; margin-bottom: var(--s-5); }
+  .sheet {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 14mm 16mm;
+    background: #fff;
+    color: #1B2430;
+    border-radius: 4px;
+    box-shadow: var(--lift);
+    font-size: 9.5pt;
+    line-height: 1.33;
+    --rule: #D9DCD5;
+  }
+  .sheet a { color: inherit; }
+  .cv-head { display: flex; justify-content: space-between; gap: 8mm; padding-bottom: 4mm; border-bottom: 2px solid #1B2430; }
+  h1 { font-size: 22pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  .role { color: #4A5463; margin-top: 2mm; }
+  .contact { list-style: none; margin: 0; padding: 0; text-align: right; font-size: 9pt; color: #4A5463; }
+  .hint { color: #2F5BEA; }
+  section { margin-top: 4mm; }
+  h2 { font-size: 9.5pt; font-weight: 750; color: #2F5BEA; margin: 3mm 0 1.5mm; }
+  section > h2:first-child { margin-top: 0; }
+  .item { margin-bottom: 2.5mm; break-inside: avoid; }
+  .item-head { display: flex; justify-content: space-between; gap: 4mm; }
+  h3 { font-size: 10pt; font-weight: 700; }
+  .date { color: #4A5463; font-size: 9pt; white-space: nowrap; }
+  .item ul { margin: 1mm 0 0; padding-left: 4mm; }
+  .item li { margin-bottom: 0.3mm; }
+  .award { font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .plain { list-style: none; margin: 0; padding: 0; }
+  .plain li { margin-bottom: 1.2mm; }
+  .skills { margin-bottom: 1.5mm; }
+
+  @media (max-width: 760px) {
+    .sheet { padding: var(--s-5); font-size: 0.9rem; }
+    .cv-head, .item-head { flex-direction: column; }
+    .contact { text-align: left; }
+    .cols { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    .page { padding: 0; max-width: none; }
+    .sheet { box-shadow: none; border-radius: 0; max-width: none; padding: 10mm 13mm; }
+  }
+</style>

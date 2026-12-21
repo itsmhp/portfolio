@@ -1,0 +1,37 @@
+/* Tailwind for the third-party components only. No preflight, so the hand-written site CSS is untouched. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../components';
+
+/* The third-party components read their own token names; each one points at a site token. */
+@theme inline {
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--ink-2);
+  --color-border: var(--line);
+  --color-primary: var(--signal);
+  --color-kbd-background: var(--surface-2);
+  --color-kbd-foreground: var(--ink);
+  --text-caption-1-semibold: 0.75rem;
+  --text-caption-1-semibold--line-height: 1rem;
+  --text-caption-1-semibold--font-weight: 600;
+}
+
+:root {
+  /* Arc UI tooltip */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --space-2: var(--s-2);
+  --space-3: var(--s-3);
+  --space-4: var(--s-4);
+  --text-sm: var(--t-13);
+  --leading-body: 1.45;
+  --radius-control: var(--r-chip);
+  --shadow-raised: var(--lift);
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --ease-enter: var(--ease);
+  --ease-standard: var(--ease);
+}

@@ -1,0 +1,89 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactGate from '../components/gate/ContactGate';
+import RequestAccess from '../components/gate/RequestAccess';
+import { getProfile } from '../lib/content';
+
+const profile = await getProfile();
+---
+
+<AppShell
+  title="Contact Hanif Pratama"
+  description="Reach Hanif Pratama on LinkedIn, or ask for an access code to see phone, personal email and the full CV."
+  current="contact"
+  sections={[
+    { id: 'links', label: 'Public links' },
+    { id: 'locked', label: 'Phone, email and CV' },
+    { id: 'request', label: 'Ask for a code' },
+  ]}
+>
+  <div class="page">
+    <PageHeader
+      title="Contact"
+      intro="LinkedIn is the fastest way to reach me. My phone number, personal email and full CV stay behind a code that I give to one person at a time."
+    />
+
+    <div class="grid">
+      <section id="links" aria-labelledby="links-title">
+        <h2 id="links-title" class="section-title">Public links</h2>
+        <ul class="links">
+          {
+            profile.links.map((l) => (
+              <li>
+                <a href={l.href} target="_blank" rel="noopener noreferrer">
+                  <span class="l">{l.label}</span>
+                  <span class="n">{l.note}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="locked" aria-labelledby="locked-title">
+        <h2 id="locked-title" class="section-title">Phone, email and CV</h2>
+        <ContactGate client:load requestHref="#request" />
+      </section>
+    </div>
+
+    <section id="request" class="request" aria-labelledby="request-title">
+      <div class="req-intro">
+        <h2 id="request-title" class="section-title">Ask for a code</h2>
+        <p>
+          Recruiters and clients can ask here. I check who is asking before I send a code, and each code expires on its
+          own. Nothing you write here is shown on the website.
+        </p>
+      </div>
+      <RequestAccess client:visible />
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-7); align-items: start; }
+  .section-title { margin-bottom: var(--s-4); }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links a {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--s-3);
+    min-height: 56px; border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .links li:last-child a { border-bottom: 1px solid var(--line); }
+  .links a:hover .l { text-decoration: underline; text-underline-offset: 4px; }
+  .l { font-weight: 650; font-size: var(--t-17); }
+  .n { color: var(--ink-2); }
+  #locked :global(.gate) { border: 1px solid var(--line); border-top: 4px solid var(--amber); background: var(--surface); }
+  #locked :global(.gate-unlocked), #locked :global(.gate-opening) { border-top-color: var(--signal); }
+
+  .request {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-7);
+    margin-top: var(--s-8); padding-top: var(--s-7); border-top: 1px solid var(--line);
+    scroll-margin-top: var(--s-6);
+  }
+  .req-intro p { color: var(--ink-2); max-width: 46ch; }
+
+  @media (max-width: 900px) {
+    .grid, .request { grid-template-columns: 1fr; gap: var(--s-5); }
+  }
+</style>

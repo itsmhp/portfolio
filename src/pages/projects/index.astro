@@ -1,0 +1,134 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cover from '../../components/Cover.astro';
+import Tags from '../../components/Tags.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+const [lead, ...rest] = projects;
+---
+
+<AppShell
+  title="Projects, Hanif Pratama"
+  description="Internal tools and product work by Hanif Pratama, including Infsight, the PMO Infrastructure portal that won the BRI INF AI Innovation Hackathon."
+  current="projects"
+>
+  <div class="page">
+    <PageHeader title="Projects" intro="Tools and products I built or designed end to end." />
+
+    {
+      projects.length === 0 && (
+        <p class="empty">No public projects yet. Add one in the editor at /keystatic under Projects.</p>
+      )
+    }
+
+    {
+      lead && (
+        <a class:list={['lead', { 'no-cover': !lead.data.cover }]} href={`/projects/${lead.id}`}>
+          <div class="lead-copy">
+            {lead.data.award && <p class="award">{lead.data.award}</p>}
+            <h2>{lead.data.title}</h2>
+            <p class="sub">{lead.data.subtitle}</p>
+            <p>{lead.data.objective}</p>
+            <dl class="facts">
+              <div><dt>Role</dt><dd>{lead.data.role}</dd></div>
+              <div><dt>Year</dt><dd>{lead.data.year}</dd></div>
+              <div><dt>Team</dt><dd>{lead.data.team || 'Not stated'}</dd></div>
+            </dl>
+            <span class="text-link">Read the case study</span>
+          </div>
+          {lead.data.cover && <Cover title={lead.data.title} image={lead.data.cover} ratio="5 / 4" />}
+        </a>
+      )
+    }
+
+    <ul class="rest">
+      {
+        rest.map((p) => (
+          <li>
+            <a href={`/projects/${p.id}`}>
+              <span class="yr">{p.data.year}</span>
+              <span class="body">
+                <span class="t">{p.data.title}</span>
+                <span class="muted">{p.data.role}, {p.data.client}</span>
+                <span class="obj">{p.data.objective}</span>
+              </span>
+              <Tags items={p.data.tags} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="more">
+      Earlier design projects such as McDelivery, Diner Kits and PsychoTip live under
+      <a class="text-link" href="/exercises">Exercises</a>.
+    </p>
+  </div>
+</AppShell>
+
+<style>
+  .empty { padding: var(--s-6); border: 1px dashed var(--line); border-radius: var(--r-panel); color: var(--ink-2); }
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+    padding: var(--s-5);
+    border-radius: var(--r-frame);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.15s var(--ease);
+  }
+  .lead:hover { border-color: var(--signal); }
+  /* No screenshot yet: the title is the visual, so the copy gets the full card */
+  .lead.no-cover { grid-template-columns: 1fr; }
+  .lead.no-cover .lead-copy { max-width: 64ch; }
+  .lead:hover .text-link { text-decoration-thickness: 2px; }
+  .lead-copy { display: grid; gap: var(--s-3); padding: var(--s-3); }
+  .award {
+    justify-self: start;
+    font-size: var(--t-13); font-weight: 600;
+    padding: 2px 8px; border-radius: var(--r-chip);
+    background: var(--signal-soft); color: var(--ink);
+  }
+  .lead h2 { font-size: var(--t-56); font-weight: 800; letter-spacing: -0.008em; line-height: 0.95; }
+  .sub { color: var(--ink-2); font-size: var(--t-17); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--s-5); margin: var(--s-2) 0; }
+  .facts dt { font-size: var(--t-13); color: var(--ink-2); }
+  .facts dd { margin: 0; font-weight: 600; }
+
+  .rest { list-style: none; margin: var(--s-6) 0 0; padding: 0; }
+  .rest a {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: var(--s-5);
+    align-items: start;
+    padding: var(--s-5) var(--s-3);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .rest a:hover { background: var(--surface); }
+  .rest a:hover .t { text-decoration: underline; text-underline-offset: 4px; }
+  .yr { font-size: var(--t-28); font-weight: 800; letter-spacing: -0.008em; color: var(--ink-2); }
+  .body { display: grid; gap: 2px; }
+  .t { font-size: var(--t-21); font-weight: 700; }
+  .obj { margin-top: var(--s-2); max-width: 60ch; }
+  .muted { font-size: var(--t-13); }
+  .more { margin-top: var(--s-6); color: var(--ink-2); }
+
+  @media (max-width: 1100px) {
+    .rest a { grid-template-columns: 96px minmax(0, 1fr); }
+    .rest a > :global(.tags) { grid-column: 2; }
+  }
+  @media (max-width: 860px) {
+    .lead { grid-template-columns: 1fr; }
+    .rest a > :global(.tags) { grid-column: auto; }
+    .lead h2 { font-size: var(--t-40); }
+    .rest a { grid-template-columns: 1fr; gap: var(--s-2); }
+    .yr { font-size: var(--t-17); }
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "title": "Associate IT Project Officer, PMO Infrastructure",
+  "org": "PT Bank Rakyat Indonesia (Persero) Tbk",
+  "kind": "job",
+  "lane": "pmo",
+  "employment": "Contract",
+  "railLabel": "IT Project Officer",
+  "railOrg": "PMO Infrastructure, BRI",
+  "orgNote": "Contracted through PT Indonesia Digital Koneksi (Konekta, formerly PT Satkomindo Mediyasa), placed in the IT DC Infrastructure & Operations Group, PMO Infrastructure function.",
+  "start": "2023-06-01",
+  "end": null,
+  "visibility": "public",
+  "bullets": [
+    "Track budget realization for the IT DC Infrastructure & Operations Group across CAPEX, OPEX, and Satellite portfolios, a KPI evaluated by the IT Directorate.",
+    "Build internal procurement dashboards with AI-assisted development, using interactive charts and filterable data tables to streamline PMO Infrastructure reporting.",
+    "Develop Power BI dashboards for CAPEX, OPEX, and Satellite budget monitoring, integrating SAP data and presenting KPI metrics to group management.",
+    "Built Infsight, an internal web tool that consolidates budget and procurement data and automates review of procurement initiation pages in Confluence. 2nd Place (Best Innovation Idea), BRI INF Group AI Innovation Challenge Hackathon, December 2026.",
+    "Run operational performance management for the division’s KPI, RBB (Business and Budget Plan), RKF (Functional Work and Budget Plan), and RKA (Work and Budget Plan).",
+    "Handle relationship management, monitoring, evaluation, and reporting on requirement fulfillment for work units and third parties."
+  ]
+}

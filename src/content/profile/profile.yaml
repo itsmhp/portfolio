@@ -1,0 +1,113 @@
+{
+  "name": "Hanif Pratama",
+  "fullName": "Muhammad Hanif Pratama",
+  "role": "Associate IT Project Officer",
+  "unit": "PMO Infrastructure",
+  "company": "Bank Rakyat Indonesia",
+  "city": "Jakarta",
+  "headline": "I track a bank’s IT budgets, and build the tools that do the tracking.",
+  "lede": "Associate IT Project Officer in PMO Infrastructure at Bank Rakyat Indonesia, Jakarta. Before that, almost two years as a UI/UX designer. On weekends, an FPV pilot.",
+  "about": [
+    "I work in PMO Infrastructure at Bank Rakyat Indonesia, tracking IT infrastructure budgets and procurement across CAPEX, OPEX, and Satellite portfolios.",
+    "Most of my time goes into making that work less manual. Using AI-assisted development, I build internal tools that bring scattered budget data into one place and automate repetitive steps in procurement initiation: automated pre-review of Confluence initiation pages, and drafting of the page and its budget Excel from source documents. A person always confirms before anything is created, and the AI never writes to Confluence directly.",
+    "In December 2026, this work won 2nd Place (Best Innovation Idea) at the BRI INF Group AI Innovation Challenge Hackathon.",
+    "Before PMO, I spent almost two years as a UI/UX Designer, which still shapes how I work: a tool has to be clear enough that people use it without a manual.",
+    "Outside the office, you will usually find me flying my FPV drone. It started as a casual hobby and grew into competition wins, brand sponsorships, and freelance gigs."
+  ],
+  "openTo": "Open to talk about PMO, internal tooling and applied AI",
+  "languages": "Indonesian (native), English (professional working proficiency)",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/itsmhp/",
+      "note": "in/itsmhp"
+    },
+    {
+      "label": "Behance",
+      "href": "https://www.behance.net/itsMHP",
+      "note": "itsMHP"
+    },
+    {
+      "label": "Instagram, art",
+      "href": "https://www.instagram.com/art.catraz/",
+      "note": "@art.catraz"
+    },
+    {
+      "label": "Instagram, FPV",
+      "href": "https://www.instagram.com/iflyquad/",
+      "note": "@iflyquad"
+    },
+    {
+      "label": "Instagram, FPV cinematic",
+      "href": "https://www.instagram.com/iflyquad.hd/",
+      "note": "@iflyquad.hd"
+    },
+    {
+      "label": "TikTok, FPV",
+      "href": "https://www.tiktok.com/@iflyquad",
+      "note": "@iflyquad"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Reporting and data",
+      "items": [
+        "Power BI",
+        "Excel (advanced)",
+        "SAP",
+        "Chart.js",
+        "Data visualization",
+        "Dashboard development"
+      ]
+    },
+    {
+      "group": "Development",
+      "items": [
+        "Python (Django, Flask)",
+        "HTML, CSS, JavaScript",
+        "Git and GitHub",
+        "AI-assisted development",
+        "LLM integration and prompt engineering"
+      ]
+    },
+    {
+      "group": "Design and product",
+      "items": [
+        "Figma",
+        "UI/UX design",
+        "User research",
+        "Information architecture",
+        "Illustrator and Photoshop",
+        "Confluence and Jira",
+        "Product strategy"
+      ]
+    },
+    {
+      "group": "Enterprise",
+      "items": [
+        "IT project management",
+        "Stakeholder management",
+        "OKR and KPI tracking",
+        "CAPEX and OPEX budget monitoring",
+        "Procurement",
+        "Process automation",
+        "SAP ERP navigation",
+        "ISO 9001 and ISO/IEC 27001 internal audit"
+      ]
+    }
+  ],
+  "designOutput": [
+    {
+      "n": "80+",
+      "what": "Instagram posters for Iris"
+    },
+    {
+      "n": "60+",
+      "what": "Instagram posters for Parenting Onlen"
+    },
+    {
+      "n": "40+",
+      "what": "Instagram posters for the Main Director of Pupuk Kaltim"
+    }
+  ]
+}

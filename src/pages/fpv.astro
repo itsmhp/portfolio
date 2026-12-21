@@ -1,0 +1,456 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import OsdValue from '../components/fpv/OsdValue';
+import HudDots from '../components/fpv/HudDots';
+import Flight3D from '../components/fpv/Flight3D.astro';
+import { getProfile, getFpv, fmtMonth, isExpired } from '../lib/content';
+
+const profile = await getProfile();
+const fpv = await getFpv();
+const fpvLinks = profile.links.filter((l) => l.label.includes('FPV'));
+
+const podiums = fpv.results.flatMap((r) => r.placings).filter((p) => /^(1st|2nd|3rd|winner)/i.test(p)).length;
+const podiumYears = [...new Set(fpv.results.filter((r) => r.placings.length).map((r) => r.date.getUTCFullYear()))];
+const activeSponsors = fpv.sponsors.filter((s) => !s.end).length;
+const licenceExpired = isExpired(fpv.certification.validUntil);
+
+// Sponsor chart axis: from January of the first start year to the end of the current year.
+const now = new Date();
+const axisStart = Date.UTC(Math.min(...fpv.sponsors.map((s) => s.start.getUTCFullYear()), now.getUTCFullYear()), 0, 1);
+const axisEnd = Date.UTC(now.getUTCFullYear() + 1, 0, 1);
+const pos = (t: number) => ((t - axisStart) / (axisEnd - axisStart)) * 100;
+const years: number[] = [];
+for (let y = new Date(axisStart).getUTCFullYear(); y <= now.getUTCFullYear(); y++) years.push(y);
+const sponsorRows = fpv.sponsors.map((s) => {
+  const left = pos(s.start.getTime());
+  const right = pos((s.end ?? now).getTime());
+  return { ...s, left, width: Math.max(right - left, 1.5) };
+});
+
+const course = [
+  fpv.shoots[0] && { name: 'Commercial shoots', fact: `Latest: ${fpv.shoots[0].title}.`, href: '#shoots' },
+  podiums > 0 && { name: 'Podiums', fact: `${podiums} podium finishes in ${podiumYears.join(' and ')}.`, href: '#results' },
+  fpv.judging[0] && { name: 'Judging', fact: `${fpv.judging[0].role}, ${fpv.judging[0].event}.`, href: '#judging' },
+  activeSponsors > 0 && { name: 'Sponsors', fact: `${activeSponsors} brands sponsor my flying right now.`, href: '#sponsors' },
+  fpv.gear[0] && { name: 'Gear', fact: fpv.gear.map((g) => g.name).join(', '), href: '#gear' },
+].filter((g) => !!g);
+
+const sections = [
+  { id: 'shoots', label: 'Commercial shoots' },
+  { id: 'results', label: 'Competition results' },
+  { id: 'judging', label: 'Judging' },
+  { id: 'sponsors', label: 'Sponsors' },
+  { id: 'gear', label: 'Gear' },
+];
+const platform = (label: string) => label.replace(/,\s*FPV\s*/, ' ').trim();
+---
+
+<AppShell
+  title="iFlyQuad, Hanif Pratama’s FPV flying"
+  description="iFlyQuad is Hanif Pratama’s FPV drone work: commercial shoots, competition wins, judging and sponsors."
+  current="fpv"
+  sections={sections}
+>
+  <div class="page">
+    <section class="hud" aria-labelledby="fpv-title">
+      {fpv.shoots[0] && (
+        <div class="hud-dots" aria-hidden="true">
+          <HudDots client:media="(min-width: 701px)" src={`https://i.ytimg.com/vi/${fpv.shoots[0].youtubeId}/maxresdefault.jpg`} />
+        </div>
+      )}
+      <div class="frame" aria-hidden="true">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="horizon"></span>
+        <span class="reticle"></span>
+      </div>
+      <dl class="osd">
+        {podiums > 0 && (
+          <div><dt>Podium finishes, {podiumYears.join(' and ')}</dt><dd><OsdValue client:load value={String(podiums)} /></dd></div>
+        )}
+        <div><dt>Sponsors right now</dt><dd><OsdValue client:load value={String(activeSponsors)} /></dd></div>
+        <div><dt>Base</dt><dd><OsdValue client:load value="Jakarta" /></dd></div>
+      </dl>
+      <div class="hud-copy">
+        <p class="call">{fpv.callsign}</p>
+        <h1 id="fpv-title">{fpv.headline}</h1>
+        <Flight3D gates={course} />
+      </div>
+    </section>
+
+    <div class="intro">
+      <p class="lead">{fpv.intro}</p>
+      <p class="licence">
+        <strong>{fpv.certification.title}</strong>, {fpv.certification.issuer}, {fpv.certification.issued.getUTCFullYear()}.
+        {fpv.certification.validUntil && <> Valid until {fmtMonth(fpv.certification.validUntil)}.</>}
+        {licenceExpired && <span class="chip">Expired</span>}
+        {fpv.certification.note && <span class="licence-note">{fpv.certification.note}</span>}
+      </p>
+      <ul class="links">
+        {
+          fpvLinks.map((l) => (
+            <li>
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                <span class="platform">{platform(l.label)}</span>
+                <span class="handle">{l.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {fpv.shoots.length > 0 && (
+      <section id="shoots" class="block" aria-labelledby="shoots-title">
+        <h2 id="shoots-title" class="section-title">Commercial shoots</h2>
+        <p class="sub">Videos load from YouTube only when you press play.</p>
+        <div class="shoots">
+          {fpv.shoots.map((s, i) => (
+            <article class:list={['shoot', { lead: i === 0 }]}>
+              <div class="player" data-yt={s.youtubeId} data-title={s.title}>
+                <button type="button" class="play" aria-label={`Play ${s.title}`}>
+                  <img
+                    src={`https://i.ytimg.com/vi/${s.youtubeId}/hqdefault.jpg`}
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <span class="play-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+                  </span>
+                </button>
+              </div>
+              <div class="shoot-meta">
+                <h3>{s.title}</h3>
+                <p>{[s.client, s.venue, fmtMonth(s.date)].filter(Boolean).join(', ')}</p>
+                {s.rig && <p class="rig">{s.rig}</p>}
+                <a class="text-link yt" href={`https://www.youtube.com/watch?v=${s.youtubeId}`} target="_blank" rel="noopener noreferrer">
+                  Open on YouTube
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {fpv.results.length > 0 && (
+      <section id="results" class="block" aria-labelledby="results-title">
+        <h2 id="results-title" class="section-title">Competition results</h2>
+        <p class="sub">As reported in the press. Newest first.</p>
+        <ol class="log">
+          {fpv.results.map((r) => (
+            <li class:list={{ podium: r.placings.length > 0 }}>
+              <time datetime={r.date.toISOString().slice(0, 10)}>{fmtMonth(r.date)}</time>
+              <div class="log-body">
+                {r.placings.length > 0 && (
+                  <p class="placings">{r.placings.map((p) => <span>{p}</span>)}</p>
+                )}
+                <h3>{r.event}</h3>
+                {r.note && <p class="note">{r.note}</p>}
+                {r.sources.length > 0 && (
+                  <p class="sources">
+                    Reported by{' '}
+                    {r.sources.map((src, k) => (
+                      <>{k > 0 && ' and '}<a href={src.href} target="_blank" rel="noopener noreferrer">{src.outlet}</a></>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        {fpv.spotlights.length > 0 && (
+          <div class="spotlights">
+            <h3 class="minor">Spotlights</h3>
+            <ul>
+              {fpv.spotlights.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                  <span class="when">{fmtMonth(s.date)}</span>
+                  <p>{s.what}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )}
+
+    {fpv.judging.length > 0 && (
+      <section id="judging" class="block judging" aria-labelledby="judging-title">
+        <h2 id="judging-title" class="section-title">From the podium to the judges’ table</h2>
+        <div class="judges">
+          {fpv.judging.map((j) => (
+            <article>
+              <p class="year">{j.year}</p>
+              <h3>{j.role}</h3>
+              <p class="event">{j.event}</p>
+              <p>{j.what}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {sponsorRows.length > 0 && (
+      <section id="sponsors" class="block" aria-labelledby="sponsors-title">
+        <h2 id="sponsors-title" class="section-title">Brands that sponsor my flying</h2>
+        <p class="sub">{activeSponsors} of {sponsorRows.length} still running.<span class="chart-hint"> A round end means the deal is ongoing.</span></p>
+        <div class="spans" role="list">
+          <div class="axis" aria-hidden="true">
+            {years.map((y) => (
+              <span style={`left:${pos(Date.UTC(y, 0, 1))}%`}>{y}</span>
+            ))}
+          </div>
+          {sponsorRows.map((s) => (
+            <div class="span-row" role="listitem">
+              <p class="who"><strong>{s.name}</strong> <span>{s.what}</span></p>
+              <div class="lane" aria-hidden="true">
+                <span
+                  class:list={['bar', { ongoing: !s.end }]}
+                  style={`left:${s.left}%;width:${s.width}%`}
+                ></span>
+              </div>
+              <p class="when">{fmtMonth(s.start)} to {s.end ? fmtMonth(s.end) : 'now'}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {fpv.gear.length > 0 && (
+      <section id="gear" class="block" aria-labelledby="gear-title">
+        <h2 id="gear-title" class="section-title">What I bring to a shoot</h2>
+        <div class="gear">
+          {fpv.gear.map((g) => (
+            <article>
+              <h3>{g.name}</h3>
+              <p>{g.useCase}</p>
+              <dl>
+                <div><dt>Camera</dt><dd>{g.camera}</dd></div>
+                <div><dt>Records</dt><dd>{g.output}</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="block book" aria-labelledby="book-title">
+      <h2 id="book-title" class="section-title">Booking a shoot</h2>
+      <p>
+        I fly events, launches and brand videos anywhere in Indonesia. My WhatsApp and email sit behind an access code.
+        Ask for one and tell me about the shoot.
+      </p>
+      <a class="btn" href="/contact#request">Ask for my contact details</a>
+    </section>
+  </div>
+</AppShell>
+
+<script>
+  // Swap the thumbnail for the YouTube player only after a click, so no YouTube scripts or cookies load before then.
+  document.querySelectorAll<HTMLElement>('.player[data-yt]').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${el.dataset.yt}?autoplay=1&rel=0`;
+      frame.title = el.dataset.title ?? 'YouTube video';
+      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      frame.width = '480';
+      frame.height = '270';
+      el.replaceChildren(frame);
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .hud {
+    margin-top: var(--s-5);
+    position: relative;
+    min-height: min(62vh, 560px);
+    display: grid;
+    align-items: end;
+    padding: var(--s-7);
+    border-radius: var(--r-frame);
+    background: #060512;
+    color: #E9ECE6;
+    overflow: hidden;
+  }
+  /* Latest shoot redrawn as dots, kept to the right half so the headline stays on flat ink */
+  .hud-dots { position: absolute; left: 52%; right: var(--s-7); top: var(--s-7); bottom: var(--s-7); opacity: 0.55; }
+  .hud-dots :global(.hud-dots-canvas) { width: 100%; height: 100%; }
+  .frame { position: absolute; inset: var(--s-5); pointer-events: none; }
+  .corner { position: absolute; width: 36px; height: 36px; border: 2px solid rgb(233 236 230 / 0.7); }
+  .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .horizon {
+    /* Instrument sits in the right half so it never runs through the headline */
+    position: absolute; left: 56%; right: 8%; top: 42%;
+    height: 2px; background: #D4FF3D;
+    rotate: -8deg;
+    /* Banks once on load (4s total), then holds still */
+    animation: bank 2s var(--ease) 2 alternate both;
+  }
+  .horizon::before, .horizon::after {
+    content: ''; position: absolute; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #D4FF3D;
+  }
+  .horizon::before { left: -6px; }
+  .horizon::after { right: -6px; }
+  .reticle {
+    position: absolute; left: 74%; top: 42%; translate: -50% -50%;
+    width: 28px; height: 28px; border: 2px solid rgb(233 236 230 / 0.8); border-radius: 50%;
+  }
+  @keyframes bank { from { rotate: -8deg; } to { rotate: 6deg; } }
+  @media (prefers-reduced-motion: reduce) { .horizon { animation: none; } }
+
+  /* On-screen display: real counts from the content file, laid out like goggle telemetry */
+  .osd {
+    position: absolute; top: calc(var(--s-5) + var(--s-5)); left: calc(var(--s-5) + var(--s-5));
+    margin: 0; display: grid; gap: var(--s-2);
+    font-size: var(--t-13); color: rgb(233 236 230 / 0.82);
+  }
+  /* The HUD is dark in both themes, so the flap tiles keep dark-theme colours */
+  .osd { --surface-2: #232042; --ink: #E9ECE6; }
+  .osd div { display: flex; align-items: baseline; gap: var(--s-2); }
+  .osd dd { order: -1; margin: 0; font-size: var(--t-21); font-weight: 800; color: #E9ECE6; min-width: 2ch; }
+
+  .hud-copy { position: relative; display: grid; gap: var(--s-3); max-width: 50%; }
+  .call { font-weight: 700; color: #D4FF3D; font-size: var(--t-17); }
+  h1 { font-size: clamp(3rem, 6.5vw, 6rem); font-weight: 800; letter-spacing: -0.008em; line-height: 0.98; }
+
+  .intro { display: grid; gap: var(--s-4); max-width: 64ch; margin: var(--s-7) 0 0 auto; }
+  .lead { font-size: var(--t-21); line-height: 1.4; font-weight: 600; }
+  .licence { color: var(--ink-2); }
+  .licence strong { color: var(--ink); }
+  .licence-note { display: block; margin-top: var(--s-1); }
+  .chip { margin-left: var(--s-2); font-size: var(--t-13); padding: 0 6px; border-radius: var(--r-chip); border: 1px solid var(--line); color: var(--ink-2); }
+  .links { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-3); }
+  .links a {
+    display: grid; gap: 2px; min-height: 44px;
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-panel);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-decoration: none;
+  }
+  .links a:hover { border-color: var(--signal); }
+  .platform { font-weight: 700; }
+  .handle { color: var(--ink-2); font-size: var(--t-15); }
+
+  .block { margin-top: var(--s-9); }
+  .sub { color: var(--ink-2); margin-top: var(--s-2); }
+  h3 { font-size: var(--t-17); font-weight: 700; line-height: 1.3; }
+
+  /* Shoots: the newest one leads at full width, older ones sit two-up */
+  .shoots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6) var(--s-5); margin-top: var(--s-5); }
+  .shoot.lead { grid-column: 1 / -1; display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s-5); align-items: end; }
+  .player { aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: #060512; }
+  .player :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .play { all: unset; position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
+  .play:focus-visible { outline: 3px solid var(--signal); outline-offset: -3px; }
+  .play img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 200ms var(--ease); }
+  .play:hover img { opacity: 0.85; }
+  .play-mark {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--signal); color: var(--signal-ink);
+  }
+  .play-mark svg { width: 28px; height: 28px; margin-left: 3px; }
+  .play:active .play-mark { scale: 0.94; }
+  .shoot-meta { display: grid; gap: var(--s-1); margin-top: var(--s-3); justify-items: start; }
+  .shoot.lead .shoot-meta { margin-top: 0; }
+  .shoot.lead h3 { font-size: var(--t-28); letter-spacing: -0.02em; }
+  .shoot-meta p { color: var(--ink-2); }
+  .rig { font-size: var(--t-15); }
+
+  /* Results: the track motif as a flight log. Filled heads mark podium finishes. */
+  .log { list-style: none; margin: var(--s-6) 0 0; padding: 0; position: relative; }
+  .log::before { content: ''; position: absolute; left: 120px; top: 8px; bottom: 8px; width: 2px; background: var(--signal-soft); }
+  .log li { display: grid; grid-template-columns: 120px 1fr; gap: 0 var(--s-6); padding-bottom: var(--s-6); position: relative; }
+  .log li::before {
+    content: ''; position: absolute; left: 115px; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--signal);
+  }
+  .log li.podium::before { background: var(--signal); }
+  .log time { color: var(--ink-2); font-size: var(--t-15); padding-right: var(--s-4); }
+  .log-body { display: grid; gap: var(--s-1); padding-left: var(--s-2); }
+  .placings { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--t-21); font-weight: 800; letter-spacing: -0.015em; }
+  .note { max-width: 60ch; }
+  .sources { color: var(--ink-2); font-size: var(--t-15); }
+  .sources a { color: inherit; }
+
+  .spotlights { margin-top: var(--s-5); padding: var(--s-5); border-radius: var(--r-panel); background: var(--surface); }
+  .minor { font-size: var(--t-17); }
+  .spotlights ul { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-4); }
+  .spotlights a { font-weight: 650; }
+  .spotlights .when { color: var(--ink-2); margin-left: var(--s-2); font-size: var(--t-15); white-space: nowrap; }
+  .spotlights p { color: var(--ink-2); margin-top: 2px; max-width: 70ch; }
+
+  /* Judging: two roles, set large because they mark a change of seat */
+  .judges { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); margin-top: var(--s-5); }
+  .judges article { border-top: 2px solid var(--ink); padding-top: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
+  .judges .year { font-size: var(--t-40); font-weight: 800; line-height: 1; letter-spacing: -0.008em; }
+  .judges h3 { font-size: var(--t-21); }
+  .judges .event { font-weight: 650; color: var(--ink-2); }
+
+  /* Sponsors: one lane per brand on a shared year axis */
+  .spans { margin-top: var(--s-5); display: grid; gap: var(--s-1); }
+  .axis { position: relative; height: 24px; margin-left: 260px; margin-right: 150px; border-bottom: 1px solid var(--line); }
+  .axis span { position: absolute; bottom: 4px; font-size: var(--t-13); color: var(--ink-2); padding-left: 4px; border-left: 1px solid var(--line); }
+  .span-row { display: grid; grid-template-columns: 260px 1fr 150px; align-items: center; min-height: 40px; }
+  .who { padding-right: var(--s-4); line-height: 1.25; }
+  .who span { display: block; color: var(--ink-2); font-size: var(--t-13); }
+  .lane { position: relative; height: 12px; }
+  /* Ended deals stay visible but recede: grey ink, no round head */
+  .bar { position: absolute; top: 3px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink-2) 55%, transparent); }
+  .bar.ongoing { border-radius: 3px 0 0 3px; }
+  .bar.ongoing { background: var(--signal); }
+  .bar.ongoing::after { content: ''; position: absolute; right: -6px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--signal); }
+  .span-row .when { font-size: var(--t-13); color: var(--ink-2); padding-left: var(--s-4); }
+
+  .gear { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); margin-top: var(--s-5); }
+  .gear article { padding: var(--s-5); border-radius: var(--r-panel); border: 1px solid var(--line); display: grid; gap: var(--s-3); align-content: start; }
+  .gear h3 { font-size: var(--t-21); }
+  .gear dl { margin: 0; display: grid; gap: var(--s-2); }
+  .gear dl div { display: grid; grid-template-columns: 80px 1fr; gap: var(--s-3); }
+  .gear dt { color: var(--ink-2); font-size: var(--t-15); }
+  .gear dd { margin: 0; }
+
+  .book { max-width: 60ch; display: grid; gap: var(--s-4); justify-items: start; }
+
+  @media (max-width: 1100px) {
+    .axis { margin-left: 200px; margin-right: 0; }
+    .span-row { grid-template-columns: 200px 1fr; }
+    /* Dates drop out of view but stay readable for screen readers */
+    .span-row .when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 900px) {
+    .shoot.lead { grid-template-columns: 1fr; }
+    .shoot.lead .shoot-meta { margin-top: var(--s-3); }
+  }
+  @media (max-width: 700px) {
+    .hud { padding: var(--s-7) var(--s-6); min-height: 460px; }
+    .frame { inset: var(--s-3); }
+    .horizon { left: 40%; right: 10%; top: 44%; }
+    .reticle { left: 65%; top: 44%; }
+    .osd { top: calc(var(--s-5) + var(--s-4)); left: calc(var(--s-5) + var(--s-4)); }
+    .hud-copy { max-width: none; }
+    .shoots, .judges, .gear { grid-template-columns: 1fr; }
+    .log::before { left: 5px; }
+    .log li { grid-template-columns: 1fr; padding-left: var(--s-6); }
+    .log li::before { left: 0; }
+    .log time { padding: 0; }
+    .log-body { padding-left: 0; }
+    .placings { font-size: var(--t-17); }
+    .axis { display: none; }
+    .span-row { grid-template-columns: 1fr; gap: var(--s-1); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+    .span-row .when { position: static; width: auto; height: auto; overflow: visible; clip-path: none; padding-left: 0; }
+    .lane, .chart-hint { display: none; }
+  }
+</style>

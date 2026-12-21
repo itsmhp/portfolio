@@ -1,0 +1,67 @@
+---
+// The same screen as a wireframe and as finished UI. Dragging the handle moves between the two.
+const layers = ['wire', 'final'] as const;
+---
+
+<figure class="craft">
+  <div class="stage">
+    {layers.map((layer) => (
+      <div class={`screen ${layer}`} aria-hidden="true">
+        <div class="top"><i></i><b>Procurement overview</b><u>New initiation</u></div>
+        <div class="tiles">
+          <div><b>CAPEX</b><i style="--w:72%"></i></div>
+          <div><b>OPEX</b><i style="--w:54%"></i></div>
+          <div><b>Satellite</b><i style="--w:38%"></i></div>
+        </div>
+        <div class="chart">{[28, 40, 36, 52, 61, 57, 70, 78, 74, 86].map((h) => <i style={`height:${h}%`}></i>)}</div>
+        <ul>
+          <li><span>Server renewal</span><u>Pre-review passed</u></li>
+          <li><span>Network upgrade</span><u>Needs a person</u></li>
+          <li><span>Storage expansion</span><u>Draft ready</u></li>
+        </ul>
+      </div>
+    ))}
+    <span class="handle" aria-hidden="true"></span>
+    <input type="range" min="0" max="100" value="52" aria-label="Compare the wireframe with the finished screen" />
+  </div>
+  <figcaption>Drag to go from wireframe to finished screen. Illustrative, no real BRI data.</figcaption>
+</figure>
+
+<style>
+  .craft { margin: 0; display: grid; gap: var(--s-3); }
+  figcaption { color: var(--ink-2); font-size: var(--t-13); }
+  .stage { --cut: 52%; position: relative; aspect-ratio: 4 / 3.3; container-type: inline-size; border-radius: var(--r-frame); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgb(147 162 255 / .45); }
+  .screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: 3cqw; padding: 4cqw; font-size: clamp(9px, 2.5cqw, 15px); background: #12141B; color: #F2F3F7; }
+  .screen i, .screen u { display: block; text-decoration: none; font-style: normal; }
+  .top { display: flex; align-items: center; gap: 2cqw; }
+  .top i { width: 4cqw; height: 4cqw; border-radius: 1.2cqw; background: #93A2FF; }
+  .top b { font-size: 1.25em; }
+  .top u { margin-left: auto; padding: 1.2cqw 2.4cqw; border-radius: 1.6cqw; background: #93A2FF; color: #0A0B0F; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; }
+  .tiles > div { padding: 2.6cqw; border-radius: 2cqw; background: #1B1E28; display: grid; gap: 2cqw; }
+  .tiles i { height: 1.6cqw; border-radius: 1cqw; background: linear-gradient(90deg, #93A2FF var(--w), #2E3344 var(--w)); }
+  .chart { display: flex; align-items: flex-end; gap: 1.8cqw; min-height: 0; padding: 2.6cqw; border-radius: 2cqw; background: #1B1E28; }
+  .chart i { flex: 1; border-radius: .8cqw .8cqw 0 0; background: linear-gradient(#93A2FF, #4C55B8); }
+  .screen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4cqw; }
+  .screen li { display: flex; justify-content: space-between; align-items: center; padding: 1.6cqw 2.4cqw; border-radius: 1.6cqw; background: #1B1E28; }
+  .screen li u { padding: .4cqw 1.6cqw; border-radius: 9cqw; background: #1D3B33; color: #8FF0C4; }
+  .screen li:nth-child(2) u { background: #42341A; color: #FFCE6E; }
+  .screen li:nth-child(3) u { background: #262C5C; color: #C3CBFF; }
+
+  /* Wireframe: the same boxes, only outlines, no colour */
+  .wire { clip-path: inset(0 calc(100% - var(--cut)) 0 0); z-index: 1; background: #E9EAF0; color: #555A6B; }
+  .wire :is(.tiles > div, .chart, li) { background: transparent; outline: 1px dashed #9095A8; }
+  .wire :is(.top i, .top u, .tiles i, .chart i, li u) { background: #C6C9D6; color: #444857; }
+
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; background: #FF4F9A; z-index: 2; }
+  .handle::after { content: '↔'; position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #FF4F9A; color: #0A0B0F; font-size: 20px; font-weight: 700; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 3; cursor: ew-resize; touch-action: pan-y; }
+  .stage:has(input:focus-visible) { outline: 3px solid var(--signal); outline-offset: 4px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.craft .stage').forEach((stage) => {
+    const input = stage.querySelector('input')!;
+    input.addEventListener('input', () => stage.style.setProperty('--cut', `${input.value}%`));
+  });
+</script>

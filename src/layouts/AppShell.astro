@@ -1,0 +1,183 @@
+---
+import '../styles/global.css';
+import CommandPalette from '../components/shell/CommandPalette';
+import { getProfile, getCounts } from '../lib/content';
+
+export type PageKey = 'overview' | 'experience' | 'projects' | 'design' | 'exercises' | 'artworks' | 'fpv' | 'record' | 'contact' | 'cv';
+
+interface Props {
+  title: string;
+  description: string;
+  current: PageKey;
+  sections?: { id: string; label: string }[];
+}
+
+const { title, description, current, sections = [] } = Astro.props;
+const profile = await getProfile();
+const counts = await getCounts();
+
+const groups: { label: string; items: { key: PageKey; href: string; label: string; count?: number }[] }[] = [
+  {
+    label: 'Workspace',
+    items: [
+      { key: 'overview', href: '/', label: 'Overview' },
+      { key: 'experience', href: '/experience', label: 'Experience', count: counts.experience },
+      { key: 'projects', href: '/projects', label: 'Projects', count: counts.projects },
+      { key: 'record', href: '/record', label: 'Awards', count: counts.record },
+    ],
+  },
+  {
+    label: 'Design library',
+    items: [
+      { key: 'design', href: '/design', label: 'Design works', count: counts.design },
+      { key: 'exercises', href: '/exercises', label: 'Exercises', count: counts.exercises },
+      { key: 'artworks', href: '/artworks', label: 'Artworks', count: counts.artworks },
+      { key: 'fpv', href: '/fpv', label: 'iFlyQuad, FPV' },
+    ],
+  },
+  {
+    label: 'Reach me',
+    items: [
+      { key: 'contact', href: '/contact', label: 'Contact' },
+      { key: 'cv', href: '/cv', label: 'One-page CV' },
+    ],
+  },
+];
+const all = groups.flatMap((g) => g.items);
+const pages = all.map((i) => ({ href: i.href, label: i.label }));
+const main: [PageKey, string, string][] = [
+  ['projects', '/projects', 'Projects'],
+  ['experience', '/experience', 'Experience'],
+  ['design', '/design', 'Design'],
+  ['fpv', '/fpv', 'FPV'],
+  ['contact', '/contact', 'Contact'],
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0C0A1D" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body data-page={current}>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="bar">
+      <a class="logo" href="/" aria-label={`${profile.name}, home`}>MHP</a>
+      <nav aria-label="Main">
+        {main.map(([key, href, label]) => (
+          <a href={href} aria-current={current === key ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <button class="bar-btn inspect" type="button" data-inspect aria-pressed="false">Inspect</button>
+      <button class="bar-btn search" type="button" data-palette-open aria-haspopup="dialog">Jump <kbd>Ctrl K</kbd></button>
+      <button class="bar-btn solid" type="button" data-menu-open aria-haspopup="dialog">Menu</button>
+    </header>
+    {sections.length > 0 && current !== 'overview' && (
+      <nav class="subnav" aria-label="On this page">
+        {sections.map((s) => <a href={`#${s.id}`} data-section-link={s.id}>{s.label}</a>)}
+      </nav>
+    )}
+
+    <dialog class="menu" data-menu aria-label="All pages">
+      <div class="menu-top"><button class="bar-btn solid" type="button" data-menu-close>Close</button></div>
+      <ul>
+        {all.map((i) => (
+          <li>
+            <a href={i.href} aria-current={current === i.key ? 'page' : undefined}>
+              {i.label}
+              {i.count !== undefined && <span>{i.count}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </dialog>
+
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="page-foot">Built by {profile.name} with Astro. Content last checked December 2026.</footer>
+
+    <CommandPalette client:idle sections={sections} pages={pages} links={profile.links} />
+
+    <script>
+      const fine = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll<HTMLElement>('[data-spot]').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+      if (fine) {
+        document.querySelectorAll<HTMLElement>('[data-spot], .grid .card, .wall li').forEach((el) => {
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            const rx = (e.clientY - r.top) / r.height - 0.5, ry = (e.clientX - r.left) / r.width - 0.5;
+            el.style.transform = `perspective(1200px) rotateX(${-rx * 4}deg) rotateY(${ry * 4}deg)`;
+          });
+          el.addEventListener('pointerleave', () => (el.style.transform = ''));
+        });
+      }
+
+      const inspectBtn = document.querySelector<HTMLButtonElement>('[data-inspect]')!;
+      let grid: HTMLElement | null = null, box: HTMLElement | null = null;
+      const spec = (e: PointerEvent) => {
+        const el = e.target as HTMLElement;
+        if (!box || el === document.body || el === document.documentElement) return;
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        box.classList.toggle('below', r.top < 24);
+        box.firstElementChild!.textContent =
+          `${el.tagName.toLowerCase()} · ${Math.round(r.width)} × ${Math.round(r.height)} · ${Math.round(parseFloat(s.fontSize))}px / ${s.fontWeight} · r${parseFloat(s.borderRadius) || 0}`;
+      };
+      const inspect = (on: boolean) => {
+        inspectBtn.setAttribute('aria-pressed', String(on));
+        grid?.remove(); box?.remove(); grid = box = null;
+        document.removeEventListener('pointerover', spec);
+        if (!on) return;
+        grid = Object.assign(document.createElement('div'), { className: 'inspect-grid', innerHTML: '<i></i>'.repeat(12) });
+        box = Object.assign(document.createElement('div'), { className: 'inspect-box', innerHTML: '<span>Point at anything</span>' });
+        grid.setAttribute('aria-hidden', 'true'); box.setAttribute('aria-hidden', 'true');
+        document.body.append(grid, box);
+        document.addEventListener('pointerover', spec);
+      };
+      inspectBtn.addEventListener('click', () => inspect(inspectBtn.getAttribute('aria-pressed') !== 'true'));
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && inspect(false));
+      window.addEventListener('scroll', () => box && Object.assign(box.style, { width: '0', height: '0' }), { passive: true });
+
+      const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+      document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+      document.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+
+      const links = new Map<string, Element>();
+      document.querySelectorAll('[data-section-link]').forEach((a) => links.set((a as HTMLElement).dataset.sectionLink!, a));
+      if (links.size) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              links.forEach((a) => a.classList.remove('is-current'));
+              links.get(en.target.id)?.classList.add('is-current');
+            });
+          },
+          { rootMargin: '-35% 0px -60% 0px' },
+        );
+        links.forEach((_, id) => {
+          const el = document.getElementById(id);
+          if (el) io.observe(el);
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "callsign": "iFlyQuad",
+  "headline": "The part of the week where I fly.",
+  "intro": "In the FPV world I go by iFlyQuad. I fly cinematic, commercial and freestyle FPV from Jakarta, for brands, agencies, event organisers and creators, and I travel for shoots anywhere in Indonesia.",
+  "certification": {
+    "title": "Licensed FPV drone pilot",
+    "issuer": "Asosiasi Pilot Drone Indonesia (APDI)",
+    "issued": "2025-01-01",
+    "validUntil": "2026-03-31",
+    "note": "Trained in drone safety, flying ethics and basic manoeuvre proficiency."
+  },
+  "results": [
+    {
+      "event": "LRT City Drone Competitions",
+      "date": "2024-12-11",
+      "placings": ["1st, Freestyle", "2nd, TinyWhoop Race"],
+      "note": "",
+      "sources": [
+        { "outlet": "VOI", "href": "https://voi.id/berita/441824/lrt-city-drone-competitions-memacu-andrenalin-di-tengah-proses-pembangunan" }
+      ]
+    },
+    {
+      "event": "Panglima TNI Cup Drone and Pylon Race 2024",
+      "date": "2024-11-06",
+      "placings": ["Winner, Fun Fly Drone Freestyle"],
+      "note": "",
+      "sources": [
+        { "outlet": "Liputan6", "href": "https://www.liputan6.com/bola/read/5776063/atlet-jakarta-gondol-emas-di-panglima-tni-cup-drone-dan-pylon-race-2024?page=4" },
+        { "outlet": "ipol.id", "href": "https://ipol.id/2024/11/pangkoops-udara-i-marsda-tni-mohammad-nurdin-pimpin-penutupan-open-tournament-panglima-tni-cup-drone-and-pylon-race-2024/2/" }
+      ]
+    },
+    {
+      "event": "FPV Freestyle Camp 2024, Bukit Gajah, Bogor",
+      "date": "2024-08-05",
+      "placings": [],
+      "note": "Interviewed as one of the event's sources. I sat this freestyle contest out: the organiser had temporarily barred me after several wins at its earlier events.",
+      "sources": [
+        { "outlet": "VOI", "href": "https://voi.id/berita/405023/fpv-freestyle-camp-2024-kompetisi-pilot-drone-di-bukit-gajah-bogor" }
+      ]
+    },
+    {
+      "event": "FPV drone freestyle competition",
+      "date": "2024-06-30",
+      "placings": ["1st, Professional Proximity Freestyle"],
+      "note": "",
+      "sources": [
+        { "outlet": "VOI", "href": "https://voi.id/lifestyle/394389/pertarungan-sengit-puluhan-pilot-fpv-drone-freestyle-upgrade-skill-demi-raih-juara" }
+      ]
+    },
+    {
+      "event": "FPV Freestyle Drone Competition 2024",
+      "date": "2024-03-03",
+      "placings": ["3rd, Professional Freestyle"],
+      "note": "Flown in the rain.",
+      "sources": [
+        { "outlet": "VOI", "href": "https://voi.id/lifestyle/362007/fpv-freestyle-drone-competition-2024-tetap-berjalan-meski-diguyur-hujan" }
+      ]
+    }
+  ],
+  "spotlights": [
+    {
+      "title": "Top FPV Freestyle Pilots of 2025, FPV Freestyle Kingz end-of-year special",
+      "date": "2025-12-21",
+      "what": "Voted number 3 in the viewers' top 10 favourite freestyle pilots. Host Patrick Watkins called me possibly the best FPV pilot in Indonesia.",
+      "href": "https://youtu.be/jNLqusNtbvY?t=1780"
+    },
+    {
+      "title": "Pilot Spotlight Ep. 3, FPV Freestyle Kingz",
+      "date": "2024-11-25",
+      "what": "Named one of the standout pilots in the Combo Kingz category.",
+      "href": "https://www.youtube.com/watch?v=FS3Aar8xnxU&t=1454s"
+    }
+  ],
+  "judging": [
+    {
+      "role": "Head freestyle judge",
+      "event": "Race Whoop Party",
+      "year": 2026,
+      "what": "Set and ran the scoring criteria for the national freestyle category."
+    },
+    {
+      "role": "Technical freestyle judge",
+      "event": "Crash with Pride",
+      "year": 2025,
+      "what": "Judged a joint event by Throttle Warriors and BandoBrothers on technical execution and flight style."
+    }
+  ],
+  "shoots": [
+    {
+      "title": "Lov3town Tour 2025",
+      "client": "",
+      "date": "2025-05-09",
+      "venue": "The H Club SCBD, Jakarta",
+      "rig": "2.2-inch cinewhoop, DJI O4 Pro",
+      "youtubeId": "uCZm5uvX4UM"
+    },
+    {
+      "title": "Launch of the PKB standby ambulances",
+      "client": "",
+      "date": "2025-05-01",
+      "venue": "Gedung Sate, Bandung",
+      "rig": "2.2-inch cinewhoop, DJI O4 Pro",
+      "youtubeId": "MEOjDszPOUc"
+    },
+    {
+      "title": "Siloam Run",
+      "client": "",
+      "date": "2023-10-01",
+      "venue": "Senayan Park, Jakarta",
+      "rig": "3.5-inch cinewhoop, DJI O3",
+      "youtubeId": "90OiDbi8gwI"
+    }
+  ],
+  "gear": [
+    {
+      "name": "5-inch FPV drone",
+      "useCase": "Outdoor cinematic shots, high-speed freestyle and long dives: landscape tracking and big sweeping moves.",
+      "camera": "GoPro HERO13 Black",
+      "output": "5.3K at 30 fps, 4K at 60 fps, 2.7K at 120 fps, 10-bit, GP-Log, ND filters"
+    },
+    {
+      "name": "2.2-inch cinewhoop",
+      "useCase": "Tight or crowded spaces, indoors and out. Small and ducted, so it can fly close to people at concerts and events.",
+      "camera": "DJI O4 Pro",
+      "output": "Up to 4K at 60 fps, 10-bit, D-Log M, ND filters"
+    }
+  ],
+  "sponsors": [
+    { "name": "Gemfan", "what": "Propellers", "start": "2023-12-01", "end": null },
+    { "name": "Flying Speed", "what": "Indonesian FPV parts store", "start": "2024-06-01", "end": "2025-06-01" },
+    { "name": "RadioMaster", "what": "Radio transmitters", "start": "2024-07-01", "end": null },
+    { "name": "Flycolor", "what": "ESCs", "start": "2024-07-01", "end": "2025-01-01" },
+    { "name": "BETAFPV", "what": "Micro drones and whoops", "start": "2024-11-01", "end": null },
+    { "name": "ToolkitRC", "what": "Chargers and tools", "start": "2025-01-01", "end": null },
+    { "name": "DeepSpace", "what": "Brushless motors", "start": "2025-01-01", "end": null },
+    { "name": "Foxeer", "what": "Cameras, video transmitters, antennas", "start": "2025-12-01", "end": null },
+    { "name": "SMC Racing", "what": "LiPo batteries", "start": "2026-01-01", "end": null }
+  ]
+}

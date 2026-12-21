@@ -1,0 +1,179 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import CraftSlider from '../components/home/CraftSlider.astro';
+import InfsightDemo from '../components/widgets/InfsightDemo';
+import ContactGate from '../components/gate/ContactGate';
+import { getProfile, getRailSpans, getRecognitions, getCertifications, getFpv, fmtMonth, isExpired } from '../lib/content';
+
+const [profile, exp, recognitions, certifications, fpv] = await Promise.all([
+  getProfile(),
+  getRailSpans(),
+  getRecognitions(),
+  getCertifications(),
+  getFpv(),
+]);
+
+const career = [...exp].reverse().map((e) => ({
+  from: e.data.start.getUTCFullYear(),
+  to: e.data.end ? e.data.end.getUTCFullYear() : 'now',
+  title: e.data.railLabel || e.data.title,
+  org: e.data.railOrg || e.data.org,
+  now: !e.data.end,
+}));
+const shoot = fpv.shoots[0];
+---
+
+<AppShell
+  title="Hanif Pratama, PMO Infrastructure and internal tools"
+  description="Associate IT Project Officer at Bank Rakyat Indonesia. Tracks IT infrastructure budgets and builds the internal tools that do the tracking."
+  current="overview"
+>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">{profile.name}</h1>
+      <p class="head">{profile.headline}</p>
+      <p class="sub">A UI/UX designer turned IT project officer, so the tools I build for PMO work are designed before they are coded.</p>
+      <div class="ctas">
+        <a class="btn" href="/projects/infsight">Read the Infsight case study</a>
+        <a class="btn ghost" href="/experience">See experience</a>
+      </div>
+    </div>
+    <CraftSlider />
+  </section>
+
+  <section class="wrap block" id="infsight" aria-labelledby="infsight-title">
+    <div class="feature" data-spot>
+      <div class="feature-copy">
+        <h2 id="infsight-title">Infsight</h2>
+        <p class="big-p">A portal for IT budget and procurement data. 2nd place, Best Innovation Idea, BRI INF Group AI Innovation Challenge Hackathon.</p>
+        <p class="muted">Data that was scattered across SAP exports, dashboards and spreadsheets sits in one place. It pre-reviews procurement initiation pages in Confluence and drafts new ones with their budget Excel. A person confirms before anything is created.</p>
+        <a class="btn" href="/projects/infsight">Read the case study</a>
+      </div>
+      <InfsightDemo client:visible />
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="more-title">
+    <h2 id="more-title" class="title">What else I do</h2>
+    <div class="tiles">
+      <a class="tile wide" href="/design" data-spot>
+        <h3>Product and visual design</h3>
+        <ul class="nums">
+          {profile.designOutput.map((d) => <li><b>{d.n}</b><span>{d.what}</span></li>)}
+        </ul>
+        <span class="go">See the design work</span>
+      </a>
+      <div class="tile" data-spot>
+        <h3>Toolbox</h3>
+        <ul class="skills">
+          {profile.skills.flatMap((g) => g.items).map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+      <a class="tile photo" href="/fpv">
+        {shoot && <img src={`https://i.ytimg.com/vi/${shoot.youtubeId}/maxresdefault.jpg`} width="1280" height="720" loading="lazy" decoding="async" alt="" />}
+        <h3>Off the clock: {fpv.callsign}</h3>
+        <span class="go">Fly the FPV course</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap block" id="career" aria-labelledby="career-title">
+    <h2 id="career-title" class="title">Career</h2>
+    <ol class="career">
+      {career.map((c) => (
+        <li class:list={{ now: c.now }} data-spot>
+          <span class="yr">{c.from === c.to ? c.from : `${c.from} to ${c.to}`}</span>
+          <strong>{c.title}</strong>
+          <span class="muted">{c.org}</span>
+        </li>
+      ))}
+    </ol>
+    <a class="text-link" href="/experience">Full experience</a>
+  </section>
+
+  <section class="wrap block" id="record" aria-labelledby="record-title">
+    <h2 id="record-title" class="title">Awards</h2>
+    <ul class="awards">
+      {recognitions.map((r) => (
+        <li data-spot><strong>{r.data.title}</strong><span class="muted">{r.data.event}, {r.data.dateLabel}</span></li>
+      ))}
+    </ul>
+    <a class="text-link" href="/record">All awards and {certifications.length} certificates</a>
+  </section>
+
+  <section class="wrap block hi" id="contact" aria-labelledby="contact-title">
+    <div>
+      <h2 id="contact-title" class="title">Say hi</h2>
+      <p class="big-p">{profile.openTo}.</p>
+      <ul>
+        {profile.links.map((l) => (
+          <li><a href={l.href} target="_blank" rel="noopener noreferrer"><span>{l.label}</span><small>{l.note}</small></a></li>
+        ))}
+      </ul>
+    </div>
+    <ContactGate client:visible requestHref="/contact#request" />
+  </section>
+</AppShell>
+
+<style>
+  section { scroll-margin-top: 80px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+  .block { margin-top: var(--s-9); }
+  .muted { color: var(--ink-2); }
+  .big-p { font-size: var(--t-21); font-weight: 600; line-height: 1.4; }
+  .title { font-size: clamp(2.25rem, 4.5vw, 3.5rem); font-weight: 700; margin-bottom: var(--s-5); }
+  h3 { font-size: var(--t-21); font-weight: 700; line-height: 1.25; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-7); align-items: center; min-height: calc(100svh - 69px); padding-top: var(--s-7); padding-bottom: var(--s-7); }
+  .hero-copy { display: grid; gap: var(--s-5); justify-items: start; }
+  h1 { margin: 0; font-size: clamp(3.25rem, 7.2vw, 6.75rem); font-weight: 750; line-height: .96; letter-spacing: -0.04em; }
+  .head { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 600; line-height: 1.3; }
+  .sub { color: var(--ink-2); max-width: 46ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .hero-copy > * { animation: rise .7s var(--ease) both; }
+  .hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .hero-copy > :nth-child(3) { animation-delay: .16s; }
+  .hero-copy > :nth-child(4) { animation-delay: .24s; }
+  @keyframes rise { from { opacity: 0; translate: 0 24px; } }
+  @media (prefers-reduced-motion: reduce) { .hero-copy > * { animation: none; } }
+
+  .feature, .tile, .career li, .awards li { background-color: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s-7); align-items: center; padding: clamp(var(--s-4), 4vw, var(--s-7)); }
+  .feature h2 { font-size: clamp(3rem, 6vw, 5rem); font-weight: 750; line-height: 1; }
+  .feature-copy { display: grid; gap: var(--s-4); justify-items: start; }
+
+  .tiles { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s-4); }
+  .tile { display: grid; align-content: start; gap: var(--s-4); padding: var(--s-6); text-decoration: none; }
+  a.tile:hover { border-color: var(--signal); }
+  .tile.wide { grid-row: span 2; align-content: space-between; }
+  .nums { list-style: none; margin: 0; padding: 0; }
+  .nums li { display: grid; grid-template-columns: 3.2ch 1fr; align-items: baseline; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .nums b { font-size: clamp(3rem, 6vw, 5rem); font-weight: 750; line-height: 1; letter-spacing: -0.04em; }
+  .go { color: var(--signal); font-weight: 650; }
+  .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .skills li { padding: 4px var(--s-3); border: 1px solid var(--line); border-radius: var(--r-chip); background: var(--surface-2); font-size: var(--t-15); }
+  .tile.photo { position: relative; isolation: isolate; overflow: hidden; min-height: 280px; align-content: end; color: #fff; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: scale .8s var(--ease); }
+  .photo:hover img { scale: 1.06; }
+  .photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--night) 25%, rgb(10 11 15 / .3)); }
+  .photo .go { color: #D4FF3D; }
+
+  .career, .awards { list-style: none; margin: 0 0 var(--s-5); padding: 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .career li, .awards li { display: grid; align-content: start; gap: var(--s-2); padding: var(--s-5); }
+  .career li.now { border-color: var(--signal); }
+  .career strong, .awards strong { font-size: var(--t-21); line-height: 1.2; }
+  .yr { font-size: var(--t-28); font-weight: 750; color: var(--signal); }
+  .awards li { min-height: 160px; align-content: space-between; }
+
+  .hi { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; padding-bottom: var(--s-9); }
+  .hi ul { list-style: none; margin: var(--s-5) 0 0; padding: 0; }
+  .hi li a { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); min-height: 56px; border-top: 1px solid var(--line); text-decoration: none; font-size: var(--t-21); font-weight: 600; transition: padding .2s var(--ease); }
+  .hi li a:hover { color: var(--signal); border-color: var(--signal); padding-left: var(--s-3); }
+  .hi small { font-size: var(--t-15); color: var(--ink-2); }
+
+  @media (max-width: 960px) {
+    .hero, .feature, .tiles, .hi { grid-template-columns: minmax(0, 1fr); }
+    .tile.wide { grid-row: auto; }
+    .hero { min-height: 0; }
+  }
+</style>

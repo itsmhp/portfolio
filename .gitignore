@@ -1,23 +1,17 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# Data rahasia: tidak pernah masuk repo. Lihat docs/03-data-sensitif.md
+private/
 
-# testing
-/coverage
+# Penyimpanan lokal kunci kode saat dev
+.data/
 
-# production
-/build
-
-# misc
-.DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Referensi dan catatan pribadi, tidak dipublikasikan
+sidebar-design/
+learn this.txt

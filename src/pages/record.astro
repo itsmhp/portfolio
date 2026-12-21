@@ -1,0 +1,119 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CertChart from '../components/record/CertChart';
+import { getRecognitions, getCertifications, fmtMonth, isExpired } from '../lib/content';
+
+const [awards, certs] = await Promise.all([getRecognitions(), getCertifications()]);
+
+const perYear = [...new Set(certs.map((c) => c.data.issued.getUTCFullYear()))]
+  .sort()
+  .map((y) => ({ year: String(y), certificates: certs.filter((c) => c.data.issued.getUTCFullYear() === y).length }));
+---
+
+<AppShell
+  title="Awards and certificates, Hanif Pratama"
+  description="Recognitions and certifications of Hanif Pratama, including 2nd place at the BRI INF Group AI Innovation Challenge Hackathon."
+  current="record"
+  sections={[
+    { id: 'awards', label: 'Recognitions' },
+    { id: 'certs', label: 'Certifications' },
+  ]}
+>
+  <div class="page">
+    <PageHeader title="Awards and certificates" intro="What I have won, and the training I have been certified in." />
+
+    <section id="awards" aria-labelledby="awards-title">
+      <h2 id="awards-title" class="section-title">Recognitions</h2>
+      <ol class="awards">
+        {
+          awards.map((a, i) => (
+            <li class:list={{ first: i === 0 }}>
+              <span class="when">{a.data.dateLabel}</span>
+              <div>
+                <h3>{a.data.title}</h3>
+                <p class="muted">{a.data.event}</p>
+                {a.data.detail && <p class="detail">{a.data.detail}</p>}
+                {a.data.proof && (
+                  <a class="text-link" href={a.data.proof} target="_blank" rel="noopener noreferrer">
+                    View proof
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="certs" aria-labelledby="certs-title">
+      <h2 id="certs-title" class="section-title">Certifications</h2>
+      <figure class="per-year">
+        <figcaption>How many certificates did I earn each year?</figcaption>
+        <CertChart client:visible data={perYear} />
+        <p class="visually-hidden">{perYear.map((p) => `${p.year}: ${p.certificates}`).join(', ')}.</p>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Certificate</th><th scope="col">Issuer</th><th scope="col">Issued</th><th scope="col">Valid until</th><th scope="col">Credential ID</th></tr>
+          </thead>
+          <tbody>
+            {
+              certs.map((c) => (
+                <tr>
+                  <th scope="row">{c.data.title}</th>
+                  <td data-label="Issuer">{c.data.issuer}</td>
+                  <td data-label="Issued">{fmtMonth(c.data.issued)}</td>
+                  <td data-label="Valid until">
+                    {c.data.expires ? fmtMonth(c.data.expires) : 'No expiry'}
+                    {isExpired(c.data.expires) && <span class="chip">Expired</span>}
+                  </td>
+                  <td class="id" data-label="Credential ID">{c.data.credentialId}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  section + section { margin-top: var(--s-8); }
+  .section-title { margin-bottom: var(--s-5); }
+  .awards { list-style: none; margin: 0; padding: 0; }
+  .awards li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-5); padding: var(--s-5) 0; border-top: 1px solid var(--line); }
+  .when { font-size: var(--t-28); font-weight: 800; letter-spacing: -0.008em; }
+  .first .when { color: var(--signal); }
+  h3 { font-size: var(--t-21); font-weight: 700; }
+  .first h3 { font-size: var(--t-28); }
+  .muted { font-size: var(--t-15); }
+  .detail { margin: var(--s-2) 0; max-width: 64ch; }
+
+  .per-year { margin: 0 0 var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-height: 256px; }
+  .per-year figcaption { font-weight: 650; }
+  .per-year :global(.recharts-wrapper text) { fill: var(--ink-2); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-15); min-width: 720px; }
+  th, td { text-align: left; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: var(--t-13); color: var(--ink-2); font-weight: 600; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tbody th { font-weight: 650; }
+  .id { color: var(--ink-2); }
+  .chip { margin-left: var(--s-2); font-size: var(--t-13); padding: 0 6px; border-radius: var(--r-chip); border: 1px solid var(--line); color: var(--ink-2); }
+
+  @media (max-width: 700px) {
+    /* The table becomes one card per certificate instead of scrolling sideways */
+    table { min-width: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { display: grid; gap: 2px; padding: var(--s-4); border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody th, tbody td { display: block; padding: 0; border: 0; }
+    tbody th { margin-bottom: var(--s-2); }
+    tbody td::before { content: attr(data-label) ': '; color: var(--ink-2); font-size: var(--t-13); }
+    .awards li { grid-template-columns: 1fr; gap: var(--s-2); }
+    .when { font-size: var(--t-21); }
+  }
+</style>

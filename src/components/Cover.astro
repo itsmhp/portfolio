@@ -1,0 +1,51 @@
+---
+// Sampul kartu. Pakai gambar bila ada; tanpa gambar, sampul tipografi dari judul (bukan gambar palsu).
+interface Props {
+  title: string;
+  image?: string;
+  caption?: string;
+  ratio?: string;
+  tone?: number;
+}
+const { title, image, caption, ratio = '4 / 3', tone } = Astro.props;
+const words = title.replace(/[()]/g, '').split(/\s+/);
+const word = words.find((w) => w.length > 3) ?? words[0];
+const hash = [...title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const variant = tone ?? hash % 4;
+---
+
+<div class:list={['cover', `tone-${variant}`]} style={`aspect-ratio:${ratio}`}>
+  {
+    image ? (
+      <img src={image} alt={caption ?? title} loading="lazy" decoding="async" width="800" height="600" />
+    ) : (
+      <span class="type" aria-hidden="true">{word}</span>
+    )
+  }
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-panel);
+    display: grid;
+    align-items: end;
+    background: var(--surface-2);
+  }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .type {
+    padding: var(--s-3) var(--s-4);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+    translate: 0 0.12em;
+  }
+  .tone-0 { background: linear-gradient(150deg, #2B317A, #12141B); }
+  .tone-1 { background: linear-gradient(150deg, #5B2A4A, #12141B); }
+  .tone-2 { background: linear-gradient(150deg, #14515A, #12141B); }
+  .tone-3 { background: linear-gradient(150deg, #5A3A22, #12141B); }
+</style>

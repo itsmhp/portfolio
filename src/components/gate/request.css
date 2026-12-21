@@ -1,0 +1,29 @@
+.req { display: grid; gap: var(--s-4); max-width: 560px; }
+.req-field { display: grid; gap: 6px; }
+.req label { font-weight: 600; font-size: var(--t-15); }
+.req .opt { font-weight: 400; color: var(--ink-2); }
+.req input,
+.req textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+}
+.req textarea { resize: vertical; }
+.req input::placeholder,
+.req textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.req input:hover,
+.req textarea:hover { border-color: var(--ink-2); }
+.req input:focus-visible,
+.req textarea:focus-visible { outline: 3px solid var(--signal); outline-offset: 1px; border-color: var(--signal); }
+.req [aria-invalid='true'] { border-color: var(--amber-mark); }
+.req-err { font-size: var(--t-13); font-weight: 600; color: var(--amber-ink); }
+.req-err-top { font-size: var(--t-15); padding: var(--s-3); border-radius: 8px; background: var(--amber-soft); }
+.req .gate-btn { justify-self: start; }
+.req-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.req-done { display: grid; gap: var(--s-2); padding: var(--s-5); border-radius: var(--r-panel); background: var(--signal-soft); max-width: 560px; }
+.req-done-title { font-size: var(--t-21); font-weight: 750; }
