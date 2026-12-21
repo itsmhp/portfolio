@@ -172,3 +172,5 @@ a.text-link:not(p a):not(li a) { display: inline-flex; align-items: center; min-
   .bar, .subnav, .menu, .skip-link, .page-foot, .no-print { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+.bar-btn, .bar-btn kbd { white-space: nowrap; }
