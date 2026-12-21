@@ -6,6 +6,12 @@
     "Photoshop"
   ],
   "note": "",
-  "cover": "",
-  "visibility": "public"
+  "cover": "/images/artworks/ui-merchandise-design-competition/cover.webp",
+  "visibility": "public",
+  "steps": [
+    "/images/artworks/ui-merchandise-design-competition/steps/0.webp",
+    "/images/artworks/ui-merchandise-design-competition/steps/1.webp",
+    "/images/artworks/ui-merchandise-design-competition/steps/2.webp",
+    "/images/artworks/ui-merchandise-design-competition/steps/3.webp"
+  ]
 }

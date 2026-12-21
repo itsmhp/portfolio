@@ -1,0 +1,36 @@
+---
+// One artwork from first line to final colour. The slider cross-fades between the stages.
+interface Props { title: string; steps: string[] }
+const { title, steps } = Astro.props;
+---
+
+<figure class="steps">
+  <div class="stack">
+    {steps.map((src, i) => <img src={src} width="936" height="960" decoding="async" alt={i === steps.length - 1 ? `${title}, final artwork` : ''} style={`opacity:${i === steps.length - 1 ? 1 : 0}`} />)}
+  </div>
+  <figcaption>
+    <h2>{title}</h2>
+    <p>Drag to see it built up, from line work to final colour.</p>
+    <input type="range" min="0" max={steps.length - 1} step="0.01" value={steps.length - 1} aria-label={`Process stage of ${title}`} />
+  </figcaption>
+</figure>
+
+<style>
+  .steps { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-6); align-items: center; margin: 0 0 var(--s-8); padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+  .stack { display: grid; background: #fff; border-radius: var(--r-panel); overflow: hidden; }
+  .stack img { grid-area: 1 / 1; width: 100%; height: auto; }
+  figcaption { display: grid; gap: var(--s-4); }
+  h2 { font-size: var(--t-28); line-height: 1.15; }
+  p { color: var(--ink-2); }
+  input { width: 100%; min-height: 44px; accent-color: var(--signal); }
+  @media (max-width: 800px) { .steps { grid-template-columns: minmax(0, 1fr); padding: var(--s-4); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('figure.steps').forEach((fig) => {
+    const layers = fig.querySelectorAll<HTMLImageElement>('.stack img');
+    const input = fig.querySelector('input')!;
+    // Every layer up to the current stage is opaque; the next one fades in over it
+    input.addEventListener('input', () => layers.forEach((img, i) => (img.style.opacity = String(Math.max(0, Math.min(1, Number(input.value) - i + 1))))));
+  });
+</script>

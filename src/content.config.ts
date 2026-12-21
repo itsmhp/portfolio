@@ -126,12 +126,13 @@ export const collections = {
       tags: list,
       link: str,
       cover: str,
+      gallery: list,
       visibility: vis,
     }),
   }),
   artworks: defineCollection({
     loader: yaml('artworks'),
-    schema: z.object({ title: z.string(), date: optDate, tools: list, note: str, cover: str, visibility: vis }),
+    schema: z.object({ title: z.string(), date: optDate, tools: list, note: str, cover: str, steps: list, visibility: vis }),
   }),
   recognitions: defineCollection({
     loader: yaml('recognitions'),

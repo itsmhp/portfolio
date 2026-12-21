@@ -16,6 +16,11 @@
     "High fidelity prototype"
   ],
   "link": "",
-  "cover": "",
-  "visibility": "public"
+  "cover": "/images/exercises/mcdelivery-redesign/cover.webp",
+  "visibility": "public",
+  "gallery": [
+    "/images/exercises/mcdelivery-redesign/gallery/0.webp",
+    "/images/exercises/mcdelivery-redesign/gallery/1.webp",
+    "/images/exercises/mcdelivery-redesign/gallery/2.webp"
+  ]
 }

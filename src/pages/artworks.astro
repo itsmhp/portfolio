@@ -2,11 +2,13 @@
 import AppShell from '../layouts/AppShell.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Cover from '../components/Cover.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
 import { getArtworks, getProfile } from '../lib/content';
 
 const [art, profile] = await Promise.all([getArtworks(), getProfile()]);
 const artLink = profile.links.find((l) => l.label.toLowerCase().includes('art'));
 const behance = profile.links.find((l) => l.label === 'Behance');
+const staged = art.filter((a) => a.data.steps.length > 1);
 const missing = art.filter((a) => !a.data.cover).length;
 ---
 
@@ -29,6 +31,8 @@ const missing = art.filter((a) => !a.data.cover).length;
     </PageHeader>
 
     {art.length === 0 && <p class="empty">No artworks yet. Add one at /keystatic under Artworks.</p>}
+
+    {staged.map((a) => <ProcessSteps title={a.data.title} steps={a.data.steps} />)}
 
     <ul class="wall">
       {

@@ -32,6 +32,7 @@ const monthSpan = (a?: Date | null, b?: Date | null) => {
             <div class="date">
               <span class="y">{x.data.start ? x.data.start.getUTCFullYear() : ''}</span>
               <span class="m">{monthSpan(x.data.start, x.data.end)}</span>
+              {x.data.cover && x.data.gallery.length === 0 && <img class="thumb" src={x.data.cover} width="96" height="96" alt="" />}
             </div>
             <div class="body">
               <h2>{x.data.link ? <a href={x.data.link} target="_blank" rel="noopener noreferrer">{x.data.title}</a> : x.data.title}</h2>
@@ -42,6 +43,13 @@ const monthSpan = (a?: Date | null, b?: Date | null) => {
               {x.data.result && <p class="result">{x.data.result}</p>}
             </div>
             <Tags items={x.data.tags} />
+            {x.data.gallery.length > 0 && (
+              <ul class="shots">
+                {x.data.gallery.map((src, i) => (
+                  <li><a href={src} target="_blank" rel="noopener"><img src={src} loading="lazy" decoding="async" width="800" height="600" alt={`${x.data.title}, case study slide ${i + 1}. Open full size.`} /></a></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))
       }
@@ -73,6 +81,12 @@ const monthSpan = (a?: Date | null, b?: Date | null) => {
     background: var(--signal-soft);
   }
   .won .y { color: var(--signal); }
+  .shots { list-style: none; margin: var(--s-2) 0 0; padding: 0; grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(320px, 82%), 1fr); gap: var(--s-4); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .shots li { scroll-snap-align: start; }
+  .shots a { display: block; border-radius: var(--r-panel); overflow: hidden; background: #fff; border: 1px solid var(--line); }
+  .shots a:hover { border-color: var(--signal); }
+  .shots img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+  .thumb { display: block; width: 96px; height: 96px; margin-top: var(--s-3); border-radius: 16px; background: #fff; object-fit: contain; }
 
   @media (max-width: 1100px) {
     .row { grid-template-columns: 140px minmax(0, 1fr); }
